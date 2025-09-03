@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up</title>
+  <!--Font Awesome for Eye Icon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --white: #ffffff;
+      --gray: #333;
+      --blue: #0367a6;
+      --lightblue: #008997;
+      --radius: 0.7rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: url("https://img.freepik.com/free-photo/nature-landscape-with-black-sand-beach_23-2151380348.jpg") no-repeat center center fixed;
+      background-size: cover;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      width: 90%;
+      max-width: 900px;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: 0 0.9rem 1.7rem rgba(0, 0, 0, 0.25), 0 0.7rem 0.7rem rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    .left-panel {
+      flex: 1 1 300px;
+      background: url("https://img.freepik.com/free-photo/nature-landscape-with-black-sand-beach_23-2151380348.jpg") no-repeat center center;
+      background-size: cover;
+      min-height: 250px;
+    }
+
+    .right-panel {
+      flex: 1 1 300px;
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    form {
+      width: 100%;
+      max-width: 300px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      color: var(--gray);
+    }
+
+    .input {
+      width: 100%;
+      padding: 0.8rem;
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 0.95rem;
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .toggle-password {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--gray);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(90deg, var(--blue), var(--lightblue));
+      color: var(--white);
+      border: none;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s ease-in-out;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .label {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+    }
+
+    .label a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .left-panel {
+        min-height: 200px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="left-panel"></div>
+    <div class="right-panel">
+      <form action="{% url 'signin' %}" method="post">
+        {% csrf_token %}
+        <h1>Sign Up</h1>
+        <input type="text" name="username" class="input" placeholder="User Name" required />
+        <input type="email" name="email" class="input" placeholder="Email" required />
+        <div class="password-wrapper">
+          <input type="password" name="password1" class="input password" placeholder="Password" required />
+          <i class="fas fa-eye toggle-password" onclick="togglePassword(this)"></i>
+        </div>
+        <div class="password-wrapper">
+          <input type="password" name="password2" class="input password" placeholder="Confirm Password" required />
+          <i class="fas fa-eye toggle-password" onclick="togglePassword(this)"></i>
+        </div>
+        <button type="submit" class="btn">Sign Up</button>
+        <div class="label">
+          Already have an account? <a href="{% url 'login' %}">Login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script>
+    function togglePassword(el) {
+      const input = el.previousElementSibling;
+      if (input.type === "password") {
+        input.type = "text";
+        el.classList.remove("fa-eye");
+        el.classList.add("fa-eye-slash");
+      } else {
+        input.type = "password";
+        el.classList.remove("fa-eye-slash");
+        el.classList.add("fa-eye");
+      }
+    }
+  </script>
+</body>
+
+</html>

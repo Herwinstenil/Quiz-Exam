@@ -1,0 +1,346 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS Quiz</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #f5f7fa, #c3cfe2);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      max-width: 650px;
+      width: 100%;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 24px;
+      color: #2c3e50;
+      font-size: 28px;
+    }
+
+    .slide {
+      display: none;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide p {
+      font-size: 18px;
+      font-weight: 500;
+      color: #34495e;
+      margin-bottom: 16px;
+    }
+
+    .radio-group label {
+      display: block;
+      margin: 12px 0;
+      font-size: 16px;
+      color: #333;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #f2f2f2;
+      transition: background 0.3s ease;
+      cursor: pointer;
+    }
+
+    .radio-group label:hover {
+      background: #e0e0e0;
+    }
+
+    input[type="radio"] {
+      margin-right: 12px;
+      accent-color: #007BFF;
+      transform: scale(1.1);
+    }
+
+    .navigation {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .navigation button,
+    .navigation a {
+      flex: 1 1 48%;
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background-color: #007BFF;
+      color: #fff;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .navigation button:hover,
+    .navigation a:hover {
+      background-color: #0056b3;
+      transform: translateY(-1px);
+    }
+
+    .navigation button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    #timer {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: #e74c3c;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 540px) {
+      .navigation {
+        flex-direction: column;
+      }
+
+      .navigation button,
+      .navigation a {
+        width: 100%;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+
+      .slide p {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>CSS Basic</h2>
+    <form method="POST" action="">
+      {% csrf_token %}
+
+      {% for question in questions %}
+      <div class="slide {% if forloop.first %}active{% endif %}">
+        <p>{{ forloop.counter }}. {{ question.question_text }}</p>
+        <div class="radio-group">
+          <label><input type="radio" name="q{{ question.id }}" value="A"> {{ question.optionA }}</label>
+          <label><input type="radio" name="q{{ question.id }}" value="B"> {{ question.optionB }}</label>
+          <label><input type="radio" name="q{{ question.id }}" value="C"> {{ question.optionC }}</label>
+          <label><input type="radio" name="q{{ question.id }}" value="D"> {{ question.optionD }}</label>
+        </div>
+      </div>
+      {% endfor %}
+
+      <div class="navigation">
+        <button type="button" onclick="prevSlide()">Previous</button>
+        <button type="button" id="nextBtn" onclick="nextSlide()">Next</button>
+      </div>
+
+      <p id="timer">Time left: <span id="time">10</span>s</p>
+    </form>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script>
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+    $.ajaxSetup({ headers: { 'X-CSRFToken': csrftoken } });
+
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const timeEl = document.getElementById('time');
+    const timerText = document.getElementById('timer');
+    const timePerQuestion = 10;
+    let timer;
+
+    function createNextButton() {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'nextBtn';
+      btn.textContent = 'Next';
+      btn.onclick = nextSlide;
+      return btn;
+    }
+
+    function createSubmitLink() {
+      const link = document.createElement('a');
+      link.href = "/quiz3/";
+      link.id = 'nextBtn';
+      link.textContent = "Next Quiz";
+      return link;
+    }
+
+    function lockAnswer(slide) {
+      const radios = slide.querySelectorAll('input[type="radio"]');
+      radios.forEach(radio => {
+        radio.disabled = true;
+        radio.parentElement.style.opacity = "0.6";
+        radio.parentElement.style.cursor = "not-allowed";
+      });
+      slide.dataset.locked = "true";
+
+      const selected = Array.from(radios).find(r => r.checked);
+      const questionId = radios[0].name.replace('q', '');
+      const selectedOption = selected ? selected.value : '';
+
+      if (!selectedOption) {
+        const notice = document.createElement('p');
+        notice.textContent = "No answer selected!";
+        notice.style.color = "red";
+        notice.style.fontStyle = "italic";
+        slide.appendChild(notice);
+      }
+
+      $.ajax({
+        url: '/save-answer/',
+        method: 'POST',
+        data: {
+          question_id: questionId,
+          selected_option: selectedOption
+        },
+        success: function (response) {
+          console.log('Answer saved:', response);
+        },
+        error: function () {
+          console.error('Error saving answer.');
+        }
+      });
+    }
+
+    function showSlide(index) {
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === index);
+      });
+
+      const nav = document.querySelector('.navigation');
+      const existing = document.getElementById('nextBtn');
+      if (index === slides.length - 1) {
+        const submitLink = createSubmitLink();
+        if (existing) nav.replaceChild(submitLink, existing);
+      } else {
+        const nextBtn = createNextButton();
+        if (existing && existing.tagName.toLowerCase() === 'a') {
+          nav.replaceChild(nextBtn, existing);
+        }
+      }
+      resetTimer();
+    }
+
+    function nextSlide() {
+      const currentSlideEl = slides[currentSlide];
+      const radios = currentSlideEl.querySelectorAll('input[type="radio"]');
+      const answered = Array.from(radios).some(r => r.checked);
+      if (answered) lockAnswer(currentSlideEl);
+
+      if (currentSlide < slides.length - 1) {
+        currentSlide++;
+        showSlide(currentSlide);
+      } else {
+        clearInterval(timer);
+        timerText.innerHTML = "<strong style='color:red;'>Loading next quiz...</strong>";
+        document.getElementById("nextBtn").style.pointerEvents = "none";
+        setTimeout(() => window.location.href = "/quiz3/", 2000);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        showSlide(currentSlide);
+      } else {
+        window.location.href = "/quiz1/#q5";
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timer);
+      let timeLeft = timePerQuestion;
+      timeEl.textContent = timeLeft;
+
+      const currentSlideEl = slides[currentSlide];
+      const radios = currentSlideEl.querySelectorAll('input[type="radio"]');
+      const isFifthQuestion = currentSlide === 4;
+
+      if (currentSlideEl.dataset.locked === "true") {
+        lockAnswer(currentSlideEl);
+        timeEl.textContent = "-";
+        return;
+      }
+
+      radios.forEach(radio => {
+        if (!radio.dataset.listenerAdded) {
+          radio.addEventListener('change', () => {
+            lockAnswer(currentSlideEl);
+            if (!isFifthQuestion) clearInterval(timer);
+          });
+          radio.dataset.listenerAdded = "true";
+        }
+      });
+
+      timer = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          lockAnswer(currentSlideEl);
+          setTimeout(() => {
+            if (isFifthQuestion) window.location.href = "/quiz3/";
+            else nextSlide();
+          }, 1000);
+        }
+      }, 1000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.location.hash === '#q5') currentSlide = 4;
+      showSlide(currentSlide);
+    });
+  </script>
+</body>
+
+</html>
